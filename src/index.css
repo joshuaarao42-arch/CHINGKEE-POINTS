@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+/*
+ * ChingkeeTea × vintage botanical.
+ * The logo's leaf green (#5C766B) stays the anchor; everything around it is
+ * warm parchment, kraft paper, sepia ink and dried-flower accents.
+ */
+@theme {
+  /* Logo leaf (exact: #5C766B) */
+  --color-leaf-50: #eef2ee;
+  --color-leaf-100: #dce5de;
+  --color-leaf-200: #b9cabe;
+  --color-leaf-300: #91aa9b;
+  --color-leaf-400: #738f81;
+  --color-leaf-500: #5c766b;
+  --color-leaf-600: #4b6158;
+  --color-leaf-700: #3c4e46;
+  --color-leaf-800: #2f3d37;
+  --color-leaf-900: #222c27;
+
+  /* Pressed-sage paper */
+  --color-mint-50: #f4f2e6;
+  --color-mint-100: #e9e7d4;
+  --color-mint-200: #dbdcc2;
+  --color-mint-300: #c4c8a8;
+  --color-mint-400: #a5ae88;
+
+  /* Dried lavender */
+  --color-lavender-50: #f3eff2;
+  --color-lavender-100: #e7dfe6;
+  --color-lavender-200: #d3c6d3;
+  --color-lavender-300: #b4a2b7;
+  --color-lavender-400: #937f99;
+  --color-lavender-600: #6a5671;
+
+  /* Antique ochre / old gold */
+  --color-gold-50: #faf3e2;
+  --color-gold-100: #f1e3c0;
+  --color-gold-200: #e5cc92;
+  --color-gold-300: #d6b366;
+  --color-gold-400: #c49a45;
+  --color-gold-500: #a67e31;
+  --color-gold-600: #86642a;
+  --color-gold-700: #634923;
+
+  /* Dried rose */
+  --color-rose-100: #f1dfda;
+  --color-rose-300: #d3a9a5;
+  --color-rose-500: #a8696b;
+  --color-rose-700: #7c4547;
+
+  --color-sky: #e4e6dc;
+  --color-blush: #e8cfc6;
+  --color-cocoa: #4a3326;
+
+  /* Paper & ink */
+  --color-cream: #efe6d3;
+  --color-cream-200: #e0d3b8;
+  --color-parchment: #f8f2e4;
+  --color-kraft: #d8c3a0;
+  --color-kraft-600: #a88b62;
+  --color-sepia: #6b5a45;
+  --color-ink: #2d2820;
+  --color-noir: #1c1b17;
+
+  --font-display: 'Cormorant Garamond', ui-serif, Georgia, serif;
+  --font-script: 'Pinyon Script', 'Cormorant Garamond', cursive;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Courier Prime', ui-monospace, SFMono-Regular, monospace;
+  /* Bold geometric sans, close to the Proxima Nova used on chingkeetea.com */
+  --font-brand: 'Montserrat', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 1px 1px rgb(60 45 25 / 0.06), 0 10px 24px -14px rgb(60 45 25 / 0.28);
+  --shadow-lift: 0 2px 3px rgb(60 45 25 / 0.08), 0 24px 44px -20px rgb(40 30 15 / 0.45);
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+    /* Paper grain + soft vignette */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(ellipse at 50% 0%, rgb(255 250 238 / 0.85), transparent 65%),
+      radial-gradient(ellipse at 50% 120%, rgb(168 139 98 / 0.25), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-gold-200 text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf-500;
+  }
+}
+
+@layer components {
+  /* Parchment card */
+  .card {
+    @apply rounded-xl border border-cream-200 bg-parchment shadow-soft;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .16 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .kraft {
+    @apply bg-kraft;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .eyebrow {
+    @apply font-brand text-[11px] font-bold tracking-[0.2em] text-sepia uppercase;
+  }
+  .input {
+    @apply w-full rounded-lg border border-cream-200 bg-[#fffcf4] px-4 py-3 text-[15px] text-ink transition outline-none placeholder:text-ink/35 focus:border-leaf-400 focus:ring-4 focus:ring-leaf-100;
+  }
+  .label {
+    @apply mb-1.5 block font-brand text-[10.5px] font-bold tracking-[0.14em] text-sepia uppercase;
+  }
+  /* Washi tape strip */
+  .tape {
+    @apply pointer-events-none absolute h-6 w-20 bg-mint-300/70 shadow-[0_1px_2px_rgb(0_0_0/0.08)];
+    mask: linear-gradient(90deg, transparent 0 3px, #000 3px calc(100% - 3px), transparent calc(100% - 3px));
+  }
+  /* Thin double rule, like an old specimen label */
+  .rule-double {
+    @apply border-y-[3px] border-double border-sepia/30;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
