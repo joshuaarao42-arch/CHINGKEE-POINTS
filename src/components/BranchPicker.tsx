@@ -1,13 +1,25 @@
 import { MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { BRANCHES } from '../lib/constants';
+import { BRANCHES, branchName } from '../lib/constants';
 import { cn } from '../lib/utils';
 
 const CITIES = [...new Set(BRANCHES.map((b) => b.city))];
 
 /** Which branch this staff device records purchases and redemptions for. */
 export function BranchPicker({ className, dark }: { className?: string; dark?: boolean }) {
-  const { branch, setBranch } = useApp();
+  const { branch, setBranch, branches, branchLocked } = useApp();
+  if (branchLocked) {
+    return (
+      <div className={cn('block', className)}>
+        <span className={cn('mb-1 flex items-center gap-1 font-brand text-[10px] font-bold tracking-[0.16em] uppercase', dark ? 'text-parchment/55' : 'text-sepia')}>
+          <MapPin className="size-3" /> Your branch
+        </span>
+        <p className={cn('flex h-9 items-center rounded-md border px-2.5 text-sm font-semibold', dark ? 'border-white/15 bg-white/5 text-parchment' : 'border-kraft bg-parchment text-ink')}>
+          {branchName(branch)}
+        </p>
+      </div>
+    );
+  }
   return (
     <label className={cn('block', className)}>
       <span className={cn('mb-1 flex items-center gap-1 font-brand text-[10px] font-bold tracking-[0.16em] uppercase', dark ? 'text-parchment/55' : 'text-sepia')}>
@@ -24,7 +36,7 @@ export function BranchPicker({ className, dark }: { className?: string; dark?: b
       >
         {CITIES.map((city) => (
           <optgroup key={city} label={city}>
-            {BRANCHES.filter((b) => b.city === city).map((b) => (
+            {branches.filter((b) => b.city === city).map((b) => (
               <option key={b.id} value={b.id}>
                 {b.name}
               </option>

@@ -20,7 +20,7 @@ export function CounterPage({ openCustomer }: AdminPageProps) {
   const [buying, setBuying] = useState(false);
   const [redeeming, setRedeeming] = useState(false);
 
-  const customers = useMemo(() => db.users.filter((u) => u.role === 'customer'), [db.users]);
+  const customers = useMemo(() => db.users.filter((u) => u.role === 'customer' && (!u.branchId || u.branchId === branch)), [db.users, branch]);
   const lastSeen = useMemo(() => {
     const m = new Map<string, string>();
     for (const t of db.transactions) if (!m.has(t.userId)) m.set(t.userId, t.createdAt);

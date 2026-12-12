@@ -126,6 +126,164 @@
   }
 }
 
+@layer components {
+  .mobile-dock {
+    border-width: 3px 0 0;
+    border-style: double;
+    border-color: color-mix(in oklab, var(--color-sepia) 38%, transparent);
+    border-radius: 20px 20px 0 0;
+    background-color: var(--color-parchment);
+    padding: 0.4rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+    box-shadow: 0 -14px 30px -20px rgb(60 45 25 / 0.5);
+  }
+  .mobile-dock::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 46px;
+    height: 12px;
+    translate: -50% 0;
+    background:
+      radial-gradient(circle at 50% 100%, var(--color-leaf-400) 0 3px, transparent 3.5px),
+      linear-gradient(var(--color-sepia), var(--color-sepia)) 50% 100% / 100% 1px no-repeat;
+    opacity: 0.55;
+  }
+}
+
+@layer base {
+  #root {
+    overflow-x: clip;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  button,
+  select,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    overscroll-behavior-y: none;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .input,
+  select.input,
+  textarea.input {
+    min-height: 3rem;
+    font-size: 16px;
+  }
+  header.sticky {
+    padding-top: env(safe-area-inset-top);
+  }
+  header.sticky nav.no-scrollbar {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 0.75rem;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  header.sticky nav.no-scrollbar > button {
+    scroll-snap-align: start;
+  }
+  [role='dialog'] {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    max-height: 88dvh;
+  }
+  [role='dialog']::before {
+    content: '';
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin: -0.5rem auto 1rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--color-sepia) 35%, transparent);
+  }
+  .toast-viewport {
+    top: max(0.75rem, env(safe-area-inset-top));
+  }
+  main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .card {
+    border-radius: 14px;
+  }
+  h1 {
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 480px) {
+  header.sticky {
+    position: static;
+  }
+  .mobile-dock span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .eyebrow {
+    letter-spacing: 0.14em;
+  }
+}
+
+@layer components {
+  .offline-bar {
+    position: fixed;
+    inset: auto 0.75rem calc(5.75rem + env(safe-area-inset-bottom));
+    z-index: 70;
+    display: none;
+    padding: 0.55rem 0.9rem;
+    border: 1px dashed var(--color-kraft-600);
+    border-radius: 8px;
+    background: var(--color-gold-50);
+    color: var(--color-gold-700);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-align: center;
+    box-shadow: var(--shadow-soft);
+  }
+  .offline-bar[data-visible] {
+    display: block;
+  }
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--color-cream-200) 25%, var(--color-parchment) 50%, var(--color-cream-200) 75%) 0 0 / 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  button:not(:disabled),
+  [role='button'] {
+    transition: scale 0.12s ease;
+  }
+  button:not(:disabled):active,
+  [role='button']:active {
+    scale: 0.97;
+  }
+  .input:focus {
+    scroll-margin-block: 7rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .offline-bar {
+    inset: auto 1rem 1rem auto;
+    max-width: 22rem;
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

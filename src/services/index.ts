@@ -14,4 +14,4 @@ export const IS_DEMO = API_MODE === 'local';
 
 export const api: LoyaltyApi = API_MODE === 'http' ? createHttpApi() : createLocalApi();
 
-export type { AdjustInput, LoyaltyApi, ProfileInput, PurchaseInput, RedeemInput, RegisterInput } from './api';
+export type { AdjustInput, LoyaltyApi, ProfileInput, PurchaseInput, RedeemInput, RegisterInput, StaffInput } from './api';

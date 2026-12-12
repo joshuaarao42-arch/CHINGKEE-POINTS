@@ -1,14 +1,13 @@
 import { MapPin } from 'lucide-react';
 import { useMemo } from 'react';
 import { useApp } from '../../context/AppContext';
-import { BRANCHES } from '../../lib/constants';
 import { cn, formatPeso, formatPoints } from '../../lib/utils';
 
 /** Sales, points and redemptions per branch. */
 export function BranchBreakdown() {
-  const { db, branch } = useApp();
+  const { db, branch, branches } = useApp();
   const rows = useMemo(() => {
-    const map = new Map(BRANCHES.map((b) => [b.id, { sales: 0, orders: 0, pts: 0, redeemed: 0, redemptions: 0 }]));
+    const map = new Map(branches.map((b) => [b.id, { sales: 0, orders: 0, pts: 0, redeemed: 0, redemptions: 0 }]));
     for (const t of db.transactions) {
       const r = t.branch ? map.get(t.branch) : undefined;
       if (!r) continue;
@@ -21,8 +20,8 @@ export function BranchBreakdown() {
         r.redemptions += 1;
       }
     }
-    return BRANCHES.map((b) => ({ ...b, ...map.get(b.id)! }));
-  }, [db.transactions]);
+    return branches.map((b) => ({ ...b, ...map.get(b.id)! }));
+  }, [db.transactions, branches]);
   const max = Math.max(1, ...rows.map((r) => r.sales));
 
   return (

@@ -210,7 +210,7 @@ export function RewardSettingsPage(_: AdminPageProps) {
 
       <div className="sticky bottom-4 z-20 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-kraft bg-parchment/95 p-3 pl-5 shadow-lift backdrop-blur">
         <p className="text-sm text-ink/60">{dirty ? 'You have unsaved changes.' : 'All changes saved.'}</p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="ghost" size="sm" icon={<RotateCcw className="size-3.5" />} onClick={() => setDraft(toDraft(DEFAULT_REDEMPTION))}>
             Defaults
           </Button>

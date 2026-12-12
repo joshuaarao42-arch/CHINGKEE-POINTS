@@ -4,6 +4,7 @@ import { ActivityItem } from '../../components/ActivityItem';
 import { Chamomile } from '../../components/Botanical';
 import { Avatar, Button, EmptyState, PageHeader, StatCard } from '../../components/ui';
 import { BranchBreakdown } from './BranchBreakdown';
+import { branchName } from '../../lib/constants';
 import { MilestonePanel } from './MilestonePanel';
 import { useApp } from '../../context/AppContext';
 import { BRAND_TAGLINE } from '../../lib/constants';
@@ -13,7 +14,7 @@ import type { AdminPageProps } from './AdminApp';
 const DAYS = 14;
 
 export function OverviewPage({ go, openCustomer }: AdminPageProps) {
-  const { db, settings } = useApp();
+  const { db, settings, isOwner, branch } = useApp();
   const customers = db.users.filter((u) => u.role === 'customer');
   const purchases = db.transactions.filter((t) => t.type === 'purchase');
   const sales = purchases.reduce((s, t) => s + (t.amount ?? 0), 0);
@@ -48,7 +49,7 @@ export function OverviewPage({ go, openCustomer }: AdminPageProps) {
     <div>
       <PageHeader
         eyebrow={`Overview · ${BRAND_TAGLINE}`}
-        title="Chingkeetea at a glance"
+        title={isOwner ? 'Chingkeetea at a glance' : `${branchName(branch)} at a glance`}
         subtitle={`Points are earned automatically at ${formatPeso(settings.pesosPerPoint)} per point from completed purchases.`}
         action={
           <Button onClick={() => go('counter')} icon={<ScanLine className="size-4" />}>
@@ -57,10 +58,10 @@ export function OverviewPage({ go, openCustomer }: AdminPageProps) {
         }
       />
 
-      <MilestonePanel />
+      {isOwner && <MilestonePanel />}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Registered customers" value={customers.length} hint={`${db.memberSeq} member numbers issued`} icon={<Users className="size-4.5" />} />
+        <StatCard label="Registered customers" value={customers.length} hint={isOwner ? `${db.memberSeq} member numbers issued` : 'registered at your branch'} icon={<Users className="size-4.5" />} />
         <StatCard label="Total sales" value={formatPeso(sales)} hint={`${purchases.length} purchases · ${todayCount} today`} icon={<Receipt className="size-4.5" />} tone="gold" />
         <StatCard label="Points issued" value={formatPoints(pointsIssued)} hint={`${formatPoints(outstanding)} still held by customers`} icon={<Sprout className="size-4.5" />} tone="lavender" />
         <StatCard
