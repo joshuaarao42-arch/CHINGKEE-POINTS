@@ -78,3 +78,20 @@ export const LEGACY_KEYS = ['chingkeetea.v3.customers', 'chingkeetea.v3.admin', 
 
 /** Largest single purchase the demo accepts, to catch typos like ₱120000. */
 export const MAX_PURCHASE = 100_000;
+
+export const ATTEMPTS_KEY = 'chingkeetea.v4.attempts';
+export const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+export const MAX_LOGIN_ATTEMPTS = 5;
+export const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+export const BASE_LOCK_MS = 30 * 1000;
+export const MAX_LOCK_MS = 15 * 60 * 1000;
+export const DUPLICATE_SALE_WINDOW_MS = 4000;
+export const RESERVED_USERNAMES: readonly string[] = ['admin', 'administrator', 'staff', 'root', 'support', 'chingkeetea'];
+
+export type Branch = { id: string; name: string; city: string };
+
+export const isBranchId = (id: unknown): id is string => typeof id === 'string' && BRANCHES.some((b) => b.id === id);
+
+export const branchAdminUsername = (id: string): string => id.split('-').slice(1).join('');
+
+export const BRANCH_ADMIN_PASSWORD = 'branch123';

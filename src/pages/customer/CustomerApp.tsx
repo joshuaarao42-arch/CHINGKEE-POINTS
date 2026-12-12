@@ -44,7 +44,7 @@ export function CustomerApp() {
   };
 
   return (
-    <div className="relative min-h-dvh pb-28 md:pb-16">
+    <div className="relative min-h-dvh pb-32 md:pb-16">
       {/* Background botanical, very faint */}
       <Fern className="pointer-events-none fixed -right-10 bottom-0 hidden h-[70vh] w-auto rotate-[-14deg] opacity-[0.07] lg:block" />
 
@@ -122,8 +122,7 @@ export function CustomerApp() {
 
       {/* Mobile bottom nav */}
       <nav
-        className="card fixed inset-x-3 bottom-3 z-40 grid grid-cols-5 p-1.5 shadow-lift md:hidden"
-        style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
+        className="mobile-dock card fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 md:hidden"
       >
         {NAV.map((n) => (
           <button

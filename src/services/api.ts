@@ -32,6 +32,14 @@ export interface RegisterInput {
   username: string;
   password: string;
   email: string;
+  branchId?: string;
+}
+
+export interface StaffInput {
+  name: string;
+  username: string;
+  password: string;
+  branchId: string;
 }
 
 export interface ProfileInput {
@@ -96,6 +104,10 @@ export interface LoyaltyApi {
   updateRedemptionSettings(next: RedemptionSettings): Promise<Result<RedemptionSettings>>;
   /** POST /api/milestones/seen — staff dismiss the dashboard notice. */
   markMilestonesSeen(): Promise<void>;
+
+  createStaff(input: StaffInput): Promise<Result<User>>;
+  resetStaffPassword(input: { staffId: string; password: string }): Promise<Result>;
+  removeStaff(staffId: string): Promise<Result>;
 
   /* ── Demo only (do NOT implement on a production server) ──── */
   addSampleCustomers?(count: number): Promise<Result<number>>;

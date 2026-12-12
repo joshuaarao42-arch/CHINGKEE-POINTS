@@ -1,4 +1,4 @@
-import { BRANCHES, MENU } from '../../lib/constants';
+import { BRANCHES, BRANCH_ADMIN_PASSWORD, MENU, branchAdminUsername } from '../../lib/constants';
 import { DEFAULT_SETTINGS, computeEarning } from '../../lib/earning';
 import { DEFAULT_REDEMPTION, assignMilestone } from '../../lib/rewards';
 import type { Database, Milestone, Transaction, UserRecord as User } from '../../lib/types';
@@ -111,6 +111,27 @@ const CUSTOMERS: SeedCustomer[] = [
   },
 ];
 
+export const buildBranchAdmin = (branchId: string): User => {
+  const branch = BRANCHES.find((b) => b.id === branchId) ?? BRANCHES[0];
+  return {
+    id: uid('usr'),
+    role: 'admin',
+    name: `${branch.name} Admin`,
+    username: branchAdminUsername(branch.id),
+    password: BRANCH_ADMIN_PASSWORD,
+    email: `${branchAdminUsername(branch.id)}@demo.local`,
+    phone: '',
+    favoriteDrink: '',
+    joinedAt: daysAgo(90),
+    branchId: branch.id,
+    points: 0,
+    totalEarned: 0,
+    totalSpent: 0,
+    spendCarry: 0,
+    totalRedeemed: 0,
+  };
+};
+
 export const buildSeedDatabase = (): Database => {
   const settings = DEFAULT_SETTINGS;
   const redemption = DEFAULT_REDEMPTION;
@@ -120,7 +141,7 @@ export const buildSeedDatabase = (): Database => {
   users.push({
     id: uid('usr'),
     role: 'admin',
-    name: 'Admin Staff',
+    name: 'Owner',
     username: 'admin',
     password: 'admin123',
     email: 'staff@demo.local',
@@ -133,6 +154,8 @@ export const buildSeedDatabase = (): Database => {
     spendCarry: 0,
     totalRedeemed: 0,
   });
+
+  BRANCHES.forEach((b) => users.push(buildBranchAdmin(b.id)));
 
   type Ev =
     | { kind: 'buy'; user: User; at: string; menu: number; qty: number; branch: string }
@@ -147,7 +170,6 @@ export const buildSeedDatabase = (): Database => {
     const memberNo = ci + 1;
     // Each sample customer has a home branch, with the odd visit elsewhere.
     const home = BRANCHES[(ci * 2) % BRANCHES.length].id;
-    const away = BRANCHES[(ci * 2 + 1) % BRANCHES.length].id;
     const user: User = {
       id: uid('usr'),
       role: 'customer',
@@ -158,6 +180,7 @@ export const buildSeedDatabase = (): Database => {
       phone: c.phone,
       favoriteDrink: c.favoriteDrink,
       joinedAt: daysAgo(c.joinedDaysAgo, 10),
+      branchId: home,
       points: 0,
       totalEarned: 0,
       totalSpent: 0,
@@ -170,7 +193,7 @@ export const buildSeedDatabase = (): Database => {
     if (m) milestones.push(m);
     c.purchases.forEach(([d, menu, qty], i) => {
       const hour = 9 + ((ci * 3 + i * 5) % 11);
-      events.push({ kind: 'buy', user, at: daysAgo(d, hour, (ci * 7 + i * 13) % 60), menu, qty, branch: i % 3 === 2 ? away : home });
+      events.push({ kind: 'buy', user, at: daysAgo(d, hour, (ci * 7 + i * 13) % 60), menu, qty, branch: home });
     });
     (c.redemptions ?? []).forEach(([d, rewardId]) => events.push({ kind: 'redeem', user, at: daysAgo(d, 20, 15), rewardId, branch: home }));
   });
