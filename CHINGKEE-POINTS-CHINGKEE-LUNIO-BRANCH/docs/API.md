@@ -231,3 +231,29 @@ RedemptionSettings {
 ```
 
 Branch IDs are listed in `BRANCHES` in [`src/lib/constants.ts`](../src/lib/constants.ts). Move them to a `branches` table and serve them from the API when convenient.
+
+## Branch-scoped staff
+
+Staff accounts have two levels.
+
+| Level        | `branchId` on the user | Sees                                                                 | Can change settings |
+| ------------ | ---------------------- | -------------------------------------------------------------------- | ------------------- |
+| Owner        | none                   | every branch, customer, transaction and milestone                    | yes                 |
+| Branch admin | one branch id          | only customers of that branch and those customers' transactions      | no                  |
+
+- Every customer has a `branchId` (home branch), chosen at sign-up through `RegisterInput.branchId`.
+- Branch admins always record purchases, redemptions and adjustments at their own branch. The `branchId` sent by the client is ignored, and a customer from another branch is rejected.
+- An owner records at the branch passed by the client, and the customer must belong to that branch.
+- `PUT /api/settings/earning` and `PUT /api/settings/redemption` are owner-only and return 403 for branch admins.
+- For a branch admin, `GET /api/snapshot` returns `milestones: []`, `memberSeq` equal to the branch's customer count and `totalOrders` for the branch only.
+- Demo accounts: owner `admin` / `admin123`; branch admins `velez`, `centrio`, `grandcentral`, `ramos`, `stpatrick`, `poblacion`, `msuiit` / `branch123`.
+
+## Staff management (owner only)
+
+| Method | Path                           | Body                                      | Result |
+| ------ | ------------------------------ | ----------------------------------------- | ------ |
+| POST   | `/api/staff`                   | `{name, username, password, branchId}`    | `User` |
+| PUT    | `/api/staff/:id/password`      | `{password}`                              | `204`  |
+| DELETE | `/api/staff/:id`               | –                                         | `204`  |
+
+Branch admins receive 403 on all three. Resetting a password also clears that account's login lockout. Removing an account ends its sessions; past transactions keep the staff username.

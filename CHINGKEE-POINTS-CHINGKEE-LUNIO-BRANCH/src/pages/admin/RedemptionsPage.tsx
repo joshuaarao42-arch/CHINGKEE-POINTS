@@ -2,14 +2,14 @@ import { Gift, Percent, Search, Sprout, Wallet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button, EmptyState, PageHeader, StatCard } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
-import { BRANCHES, branchName } from '../../lib/constants';
+import { branchName } from '../../lib/constants';
 import { formatDateTime, formatPeso, formatPoints } from '../../lib/utils';
 import type { AdminPageProps } from './AdminApp';
 
 const PAGE = 25;
 
 export function RedemptionsPage({ go, openCustomer }: AdminPageProps) {
-  const { db } = useApp();
+  const { db, branches } = useApp();
   const [q, setQ] = useState('');
   const [br, setBr] = useState('all');
   const [limit, setLimit] = useState(PAGE);
@@ -83,9 +83,10 @@ export function RedemptionsPage({ go, openCustomer }: AdminPageProps) {
         }}
         aria-label="Filter by branch"
         className="input mb-3 sm:w-72"
+        hidden={branches.length < 2}
       >
         <option value="all">All branches</option>
-        {BRANCHES.map((b) => (
+        {branches.map((b) => (
           <option key={b.id} value={b.id}>
             {b.name} · {b.city}
           </option>

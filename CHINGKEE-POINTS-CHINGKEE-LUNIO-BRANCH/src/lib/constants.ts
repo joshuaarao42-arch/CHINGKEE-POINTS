@@ -87,3 +87,11 @@ export const BASE_LOCK_MS = 30 * 1000;
 export const MAX_LOCK_MS = 15 * 60 * 1000;
 export const DUPLICATE_SALE_WINDOW_MS = 4000;
 export const RESERVED_USERNAMES: readonly string[] = ['admin', 'administrator', 'staff', 'root', 'support', 'chingkeetea'];
+
+export type Branch = { id: string; name: string; city: string };
+
+export const isBranchId = (id: unknown): id is string => typeof id === 'string' && BRANCHES.some((b) => b.id === id);
+
+export const branchAdminUsername = (id: string): string => id.split('-').slice(1).join('');
+
+export const BRANCH_ADMIN_PASSWORD = 'branch123';

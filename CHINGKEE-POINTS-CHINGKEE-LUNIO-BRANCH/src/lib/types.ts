@@ -9,6 +9,7 @@ export interface User {
   phone: string;
   favoriteDrink: string;
   joinedAt: string;
+  branchId?: string;
   /** Current loyalty point balance (up to 2 decimals, e.g. 12.5). */
   points: number;
   /** Lifetime points earned (spend + bonuses + staff additions). */

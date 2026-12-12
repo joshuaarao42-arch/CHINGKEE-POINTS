@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Gift, LayoutDashboard, ListOrdered, LogOut, RotateCcw, ScanLine, ShieldAlert, SlidersHorizontal, Sprout, Users } from 'lucide-react';
+import { BarChart3, Gift, LayoutDashboard, ListOrdered, LogOut, RotateCcw, ScanLine, ShieldAlert, SlidersHorizontal, Sprout, UserCog, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BranchPicker } from '../../components/BranchPicker';
 import { Fern, Lavender, Paper } from '../../components/Botanical';
@@ -14,12 +14,14 @@ import { CounterPage } from './CounterPage';
 import { CustomerDrawer } from './CustomerDrawer';
 import { CustomersPage } from './CustomersPage';
 import { EarningRulesPage } from './EarningRulesPage';
+import { InsightsPage } from './InsightsPage';
 import { OverviewPage } from './OverviewPage';
 import { RedemptionsPage } from './RedemptionsPage';
 import { RewardSettingsPage } from './RewardSettingsPage';
+import { StaffPage } from './StaffPage';
 import { TransactionsPage } from './TransactionsPage';
 
-const ROUTES = ['overview', 'counter', 'customers', 'transactions', 'redemptions', 'earning', 'rewards'] as const;
+const ROUTES = ['overview', 'counter', 'customers', 'transactions', 'redemptions', 'insights', 'earning', 'rewards', 'staff'] as const;
 export type AdminRoute = (typeof ROUTES)[number];
 
 const NAV: Array<{ id: AdminRoute; label: string; icon: ReactNode }> = [
@@ -28,8 +30,10 @@ const NAV: Array<{ id: AdminRoute; label: string; icon: ReactNode }> = [
   { id: 'customers', label: 'Customers', icon: <Users className="size-4.5" /> },
   { id: 'transactions', label: 'Transactions', icon: <ListOrdered className="size-4.5" /> },
   { id: 'redemptions', label: 'Redemptions', icon: <Gift className="size-4.5" /> },
+  { id: 'insights', label: 'Insights', icon: <BarChart3 className="size-4.5" /> },
   { id: 'earning', label: 'Earning rules', icon: <Sprout className="size-4.5" /> },
   { id: 'rewards', label: 'Reward settings', icon: <SlidersHorizontal className="size-4.5" /> },
+  { id: 'staff', label: 'Branch admins', icon: <UserCog className="size-4.5" /> },
 ];
 
 export interface AdminPageProps {
@@ -38,12 +42,15 @@ export interface AdminPageProps {
 }
 
 export function AdminApp() {
-  const { currentUser, logout, resetDemo } = useApp();
+  const { currentUser, logout, resetDemo, isOwner } = useApp();
   const { notify } = useToast();
   const [route, go] = useHashRoute(ROUTES, 'overview');
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   if (!currentUser) return null;
+
+  const nav = isOwner ? NAV : NAV.filter((n) => n.id !== 'earning' && n.id !== 'rewards' && n.id !== 'staff');
+  const view: AdminRoute = nav.some((n) => n.id === route) ? route : 'overview';
 
   const props: AdminPageProps = { go, openCustomer: setCustomerId };
   const signOut = () => {
@@ -63,21 +70,21 @@ export function AdminApp() {
           <Logo className="h-14 w-14 shrink-0" />
           <div className="min-w-0">
             <p className="font-display text-lg leading-tight font-semibold text-leaf-800">Chingkeetea</p>
-            <p className="font-brand text-[9px] font-bold tracking-[0.2em] text-sepia uppercase">Staff console</p>
+            <p className="font-brand text-[9px] font-bold tracking-[0.2em] text-sepia uppercase">{isOwner ? 'Owner console' : 'Branch console'}</p>
           </div>
         </Paper>
         <BranchPicker dark className="relative mt-4 shrink-0" />
         <nav className="no-scrollbar relative mt-3 min-h-0 flex-1 space-y-0.5 overflow-y-auto" aria-label="Staff navigation">
-          {NAV.map((n) => (
+          {nav.map((n) => (
             <button
               key={n.id}
               onClick={() => go(n.id)}
               className={cn(
                 'relative flex h-10 w-full items-center gap-3 rounded-md px-3.5 font-brand text-[11px] font-bold tracking-[0.16em] uppercase transition-colors',
-                route === n.id ? 'text-ink' : 'text-parchment/65 hover:bg-white/5 hover:text-parchment',
+                view === n.id ? 'text-ink' : 'text-parchment/65 hover:bg-white/5 hover:text-parchment',
               )}
             >
-              {route === n.id && (
+              {view === n.id && (
                 <motion.span layoutId="adminNav" className="kraft absolute inset-0 rounded-md" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
               )}
               <span className="relative flex items-center gap-3">
@@ -127,7 +134,7 @@ export function AdminApp() {
             <div className="flex items-center gap-2.5">
               <LogoMark className="size-10" />
               <div>
-                <p className="font-display text-base leading-tight font-semibold text-leaf-800">Staff console</p>
+                <p className="font-display text-base leading-tight font-semibold text-leaf-800">{isOwner ? 'Owner console' : 'Branch console'}</p>
                 {IS_DEMO && <p className="font-mono text-[10px] text-ink/50">frontend demo</p>}
               </div>
             </div>
@@ -147,13 +154,13 @@ export function AdminApp() {
           </div>
           <BranchPicker className="px-4 pb-2" />
           <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2.5">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <button
                 key={n.id}
                 onClick={() => go(n.id)}
                 className={cn(
                   'flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3.5 font-brand text-[11px] font-bold tracking-[0.12em] uppercase transition',
-                  route === n.id ? 'bg-leaf-600 text-parchment' : 'bg-parchment text-ink/60 ring-1 ring-cream-200',
+                  view === n.id ? 'bg-leaf-600 text-parchment' : 'bg-parchment text-ink/60 ring-1 ring-cream-200',
                 )}
               >
                 {n.icon}
@@ -172,19 +179,21 @@ export function AdminApp() {
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-10">
           <AnimatePresence mode="wait">
             <motion.div
-              key={route}
+              key={view}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25 }}
             >
-              {route === 'overview' && <OverviewPage {...props} />}
-              {route === 'counter' && <CounterPage {...props} />}
-              {route === 'customers' && <CustomersPage {...props} />}
-              {route === 'redemptions' && <RedemptionsPage {...props} />}
-              {route === 'rewards' && <RewardSettingsPage {...props} />}
-              {route === 'transactions' && <TransactionsPage {...props} />}
-              {route === 'earning' && <EarningRulesPage {...props} />}
+              {view === 'overview' && <OverviewPage {...props} />}
+              {view === 'counter' && <CounterPage {...props} />}
+              {view === 'customers' && <CustomersPage {...props} />}
+              {view === 'redemptions' && <RedemptionsPage {...props} />}
+              {view === 'rewards' && <RewardSettingsPage {...props} />}
+              {view === 'transactions' && <TransactionsPage {...props} />}
+              {view === 'earning' && <EarningRulesPage {...props} />}
+              {view === 'insights' && <InsightsPage {...props} />}
+              {view === 'staff' && <StaffPage />}
             </motion.div>
           </AnimatePresence>
         </main>

@@ -12,12 +12,15 @@ import { formatPeso } from '../lib/utils';
 import { cn } from '../lib/utils';
 import { MILESTONES } from '../lib/rewards';
 
+import { BRANCHES } from '../lib/constants';
+
 type Mode = 'login' | 'register';
 
 const DEMO_ACCOUNTS = [
   { label: 'Customer', username: 'bea', password: 'demo123' },
   { label: 'New customer', username: 'ana', password: 'demo123' },
-  { label: 'Staff', username: 'admin', password: 'admin123' },
+  { label: 'Owner', username: 'admin', password: 'admin123' },
+  { label: 'Branch admin', username: 'velez', password: 'branch123' },
 ];
 
 const fadeUp = (delay: number) => ({
@@ -33,6 +36,7 @@ export function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [form, setForm] = useState({ name: '', username: '', email: '', password: '' });
+  const [branchId, setBranchId] = useState<string>(BRANCHES[0].id);
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form | 'form', string>>>({});
 
   const set = (k: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => {
@@ -63,7 +67,7 @@ export function AuthPage() {
     e.preventDefault();
     if (!validate()) return;
     setLoading(true);
-    const res = mode === 'login' ? await login(form.username, form.password) : await register({ ...form });
+    const res = mode === 'login' ? await login(form.username, form.password) : await register({ ...form, branchId });
     setLoading(false);
     if (!res.ok) {
       setErrors({ form: res.error });
@@ -180,6 +184,15 @@ export function AuthPage() {
                     </Field>
                     <Field label="Email" htmlFor="email" error={errors.email}>
                       <input id="email" type="email" className="input" value={form.email} onChange={set('email')} placeholder="you@example.com" autoComplete="email" />
+                    </Field>
+                    <Field label="Your branch" htmlFor="branch">
+                      <select id="branch" className="input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+                        {BRANCHES.map((b) => (
+                          <option key={b.id} value={b.id}>
+                            {b.name} · {b.city}
+                          </option>
+                        ))}
+                      </select>
                     </Field>
                   </motion.div>
                 )}

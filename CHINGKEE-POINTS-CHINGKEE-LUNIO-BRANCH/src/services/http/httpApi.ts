@@ -136,7 +136,7 @@ export function createHttpApi(): LoyaltyApi {
       if (input.password.length < 6) return failure('Password must be at least 6 characters.');
       if (input.password.length > 128) return failure('Password must be 128 characters or fewer.');
       lastSnapshot = null;
-      return request('POST', '/api/auth/register', { name, username, email, password: input.password });
+      return request('POST', '/api/auth/register', { name, username, email, password: input.password, branchId: input.branchId });
     },
 
     logout: async () => {
@@ -201,6 +201,23 @@ export function createHttpApi(): LoyaltyApi {
     markMilestonesSeen: async () => {
       await request('POST', '/api/milestones/seen');
     },
+
+    createStaff: (input) => {
+      const name = input.name.trim().replace(/\s+/g, ' ');
+      const username = input.username.trim().toLowerCase();
+      if (name.length < 2) return Promise.resolve(failure('Please enter the full name.'));
+      if (!USERNAME_RE.test(username)) return Promise.resolve(failure('Username: 3–20 lowercase letters, numbers, . or _'));
+      if (!validBranch(input.branchId)) return Promise.resolve(failure('Choose a branch.'));
+      if (input.password.length < 6 || input.password.length > 128) return Promise.resolve(failure('Password must be 6–128 characters.'));
+      return request('POST', '/api/staff', { name, username, password: input.password, branchId: input.branchId });
+    },
+
+    resetStaffPassword: ({ staffId, password }) => {
+      if (password.length < 6 || password.length > 128) return Promise.resolve(failure('Password must be 6–128 characters.'));
+      return request('PUT', `/api/staff/${encodeURIComponent(staffId)}/password`, { password });
+    },
+
+    removeStaff: (staffId) => request('DELETE', `/api/staff/${encodeURIComponent(staffId)}`),
 
     subscribe: (onChange) => {
       const tick = () => {

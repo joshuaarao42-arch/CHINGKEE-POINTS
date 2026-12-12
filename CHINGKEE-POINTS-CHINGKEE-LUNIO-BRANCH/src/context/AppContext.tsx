@@ -4,7 +4,7 @@
  * snapshot. Swap the backend by changing VITE_API_MODE; screens don't change.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BRANCHES, BRANCH_KEY } from '../lib/constants';
+import { BRANCHES, BRANCH_KEY, isBranchId, type Branch } from '../lib/constants';
 import type {
   EarningSettings,
   Milestone,
@@ -15,7 +15,7 @@ import type {
   Transaction,
   User,
 } from '../lib/types';
-import { IS_DEMO, api, type ProfileInput, type RegisterInput } from '../services';
+import { IS_DEMO, api, type ProfileInput, type RegisterInput, type StaffInput } from '../services';
 
 export type { ProfileInput, RegisterInput };
 
@@ -43,9 +43,15 @@ interface AppApi {
   updateRedemption: (next: RedemptionSettings) => Promise<Result<RedemptionSettings>>;
   acknowledgeMilestone: (id: MilestoneId) => void;
   markMilestonesSeen: () => void;
+  createStaff: (input: StaffInput) => Promise<Result<User>>;
+  resetStaffPassword: (staffId: string, password: string) => Promise<Result>;
+  removeStaff: (staffId: string) => Promise<Result>;
   /** Branch this staff device records transactions for (device preference). */
   branch: string;
   setBranch: (id: string) => void;
+  branches: ReadonlyArray<Branch>;
+  branchLocked: boolean;
+  isOwner: boolean;
   /** Demo-only tools; undefined when talking to a real backend. */
   addSampleCustomers?: (count: number) => Promise<Result<number>>;
   resetDemo?: () => Promise<void>;
@@ -79,6 +85,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [db, setDb] = useState<Snapshot>(EMPTY);
   const [ready, setReady] = useState(false);
   const [branch, setBranchState] = useState<string>(loadBranch);
+
+  const lockedBranch = db.me?.role === 'admin' && isBranchId(db.me.branchId) ? db.me.branchId : null;
+  const activeBranch = lockedBranch ?? branch;
+  const branches = useMemo<ReadonlyArray<Branch>>(() => (lockedBranch ? BRANCHES.filter((b) => b.id === lockedBranch) : BRANCHES), [lockedBranch]);
 
   const refresh = useCallback(async () => {
     setDb(await api.getSnapshot());
@@ -121,21 +131,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
       register: (input) => run(() => api.register(input)),
       logout: () => run(() => api.logout()),
       recordPurchase: (customerId, amount, description) =>
-        run(() => api.recordPurchase({ customerId, amount, description, branchId: branch })),
-      adjustPoints: (customerId, delta, reason) => run(() => api.adjustPoints({ customerId, delta, reason, branchId: branch })),
-      redeemReward: (customerId, rewardId) => run(() => api.redeemReward({ customerId, rewardId, branchId: branch })),
+        run(() => api.recordPurchase({ customerId, amount, description, branchId: activeBranch })),
+      adjustPoints: (customerId, delta, reason) => run(() => api.adjustPoints({ customerId, delta, reason, branchId: activeBranch })),
+      redeemReward: (customerId, rewardId) => run(() => api.redeemReward({ customerId, rewardId, branchId: activeBranch })),
       updateProfile: (input) => run(() => api.updateProfile(input)),
       updateSettings: (next) => run(() => api.updateEarningSettings(next)),
       updateRedemption: (next) => run(() => api.updateRedemptionSettings(next)),
       acknowledgeMilestone: (id) => void run(() => api.acknowledgeMilestone(id)),
       markMilestonesSeen: () => void run(() => api.markMilestonesSeen()),
-      branch,
+      createStaff: (input) => run(() => api.createStaff(input)),
+      resetStaffPassword: (staffId, password) => run(() => api.resetStaffPassword({ staffId, password })),
+      removeStaff: (staffId) => run(() => api.removeStaff(staffId)),
+      branch: activeBranch,
       setBranch,
+      branches,
+      branchLocked: lockedBranch !== null,
+      isOwner: db.me?.role === 'admin' && lockedBranch === null,
       addSampleCustomers: IS_DEMO && api.addSampleCustomers ? (n) => run(() => api.addSampleCustomers!(n)) : undefined,
       resetDemo: IS_DEMO && api.resetDemo ? () => run(() => api.resetDemo!()) : undefined,
       transactionsFor: (userId) => db.transactions.filter((t) => t.userId === userId),
     }),
-    [db, ready, run, branch, setBranch],
+    [db, ready, run, activeBranch, setBranch, branches, lockedBranch],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

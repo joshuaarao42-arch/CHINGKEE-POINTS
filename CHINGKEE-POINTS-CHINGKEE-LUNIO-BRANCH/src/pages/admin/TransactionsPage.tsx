@@ -4,7 +4,6 @@ import { ActivityItem } from '../../components/ActivityItem';
 import { Button, EmptyState, PageHeader } from '../../components/ui';
 import { useApp } from '../../context/AppContext';
 import type { TransactionType } from '../../lib/types';
-import { BRANCHES } from '../../lib/constants';
 import { cn } from '../../lib/utils';
 import type { AdminPageProps } from './AdminApp';
 
@@ -19,7 +18,7 @@ const TYPES: Array<{ id: 'all' | TransactionType; label: string }> = [
 const PAGE = 25;
 
 export function TransactionsPage({ openCustomer }: AdminPageProps) {
-  const { db } = useApp();
+  const { db, branches } = useApp();
   const [type, setType] = useState<'all' | TransactionType>('all');
   const [q, setQ] = useState('');
   const [br, setBr] = useState('all');
@@ -68,9 +67,10 @@ export function TransactionsPage({ openCustomer }: AdminPageProps) {
         }}
         aria-label="Filter by branch"
         className="input mb-3 sm:w-72"
+        hidden={branches.length < 2}
       >
         <option value="all">All branches</option>
-        {BRANCHES.map((b) => (
+        {branches.map((b) => (
           <option key={b.id} value={b.id}>
             {b.name} · {b.city}
           </option>

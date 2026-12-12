@@ -1,9 +1,9 @@
-import { ADMIN_KEY, CUSTOMER_KEY, LEGACY_KEYS, SESSION_KEY, SESSION_TTL_MS } from '../../lib/constants';
+import { ADMIN_KEY, BRANCHES, CUSTOMER_KEY, isBranchId, LEGACY_KEYS, SESSION_KEY, SESSION_TTL_MS } from '../../lib/constants';
 import { convertSpend, normalizeSettings } from '../../lib/earning';
 import { normalizeRedemption } from '../../lib/rewards';
 import type { Database, EarningSettings, Milestone, RedemptionSettings, Transaction, UserRecord as User } from '../../lib/types';
 import { roundPts } from '../../lib/utils';
-import { buildSeedDatabase } from './seed';
+import { buildBranchAdmin, buildSeedDatabase } from './seed';
 
 interface CustomerStore {
   version: 3;
@@ -64,6 +64,7 @@ const sanitizeUser = (raw: unknown): User | null => {
     phone: str(raw.phone),
     favoriteDrink: str(raw.favoriteDrink),
     joinedAt: str(raw.joinedAt, new Date(0).toISOString()),
+    ...(isBranchId(raw.branchId) ? { branchId: raw.branchId } : {}),
     points: Math.max(0, roundPts(num(raw.points))),
     totalEarned: Math.max(0, roundPts(num(raw.totalEarned))),
     totalSpent: Math.max(0, num(raw.totalSpent)),
@@ -99,6 +100,26 @@ const migrateCarry = (u: User, rate: number): User => {
   return { ...u, points: roundPts(u.points + points), totalEarned: roundPts(u.totalEarned + points), spendCarry: carryAfter };
 };
 
+const homeBranchFor = (user: User, transactions: Transaction[]): string => {
+  if (user.branchId) return user.branchId;
+  const tally = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.userId === user.id && isBranchId(t.branch)) tally.set(t.branch, (tally.get(t.branch) ?? 0) + 1);
+  }
+  const best = [...tally.entries()].sort((a, b) => b[1] - a[1])[0];
+  return best ? best[0] : BRANCHES[0].id;
+};
+
+const withBranches = (staff: User[], customers: User[], transactions: Transaction[]): { staff: User[]; customers: User[] } => {
+  const taken = new Set(staff.map((u) => u.username));
+  const seeded = staff.some((u) => u.branchId);
+  const missing = seeded ? [] : BRANCHES.map((b) => buildBranchAdmin(b.id)).filter((u) => !taken.has(u.username));
+  return {
+    staff: [...staff, ...missing],
+    customers: customers.map((u) => (u.branchId ? u : { ...u, branchId: homeBranchFor(u, transactions) })),
+  };
+};
+
 const readStored = (): Database | null => {
   try {
     const c = read(CUSTOMER_KEY);
@@ -110,15 +131,20 @@ const readStored = (): Database | null => {
         .filter((u) => !staff.some((s) => s.username === u.username))
         .map((u) => migrateCarry({ ...u, role: 'customer' as const }, settings.pesosPerPoint));
       if (staff.length > 0) {
-        return {
+        const transactions = sanitizeTransactions(c.transactions);
+        const scoped = withBranches(staff, customers, transactions);
+        const db: Database = {
           version: 3,
-          users: [...staff, ...customers],
-          transactions: sanitizeTransactions(c.transactions),
+          users: [...scoped.staff, ...scoped.customers],
+          transactions,
           milestones: sanitizeMilestones(c.milestones),
           memberSeq: Math.max(num(c.memberSeq), ...customers.map((u) => u.memberNo ?? 0)),
           settings,
           redemption: normalizeRedemption(a.redemption),
         };
+        const migrated = scoped.staff.length !== staff.length || customers.some((u) => !u.branchId);
+        if (migrated) saveDatabase(db);
+        return db;
       }
     }
     return null;
