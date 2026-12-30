@@ -171,7 +171,8 @@ export function computeEarning({ userId, amount, carry, at, transactions, settin
       case 'happyHour': {
         const start = rule.param ?? 14;
         const h = at.getHours();
-        hit = h >= start && h < start + HAPPY_HOUR_LENGTH;
+        // Wraps around midnight, e.g. 11 PM to 2 AM.
+        hit = (h - start + 24) % 24 < HAPPY_HOUR_LENGTH;
         break;
       }
       case 'streak': {
